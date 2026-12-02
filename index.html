@@ -10,7 +10,7 @@
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: linear-gradient(135deg, #f0fdfa 0%, #faf5ff 50%, #f8fafc 100%);
+      background: linear-gradient(160deg, #f3fbf9 0%, #f9f5ff 48%, #f8fafc 100%);
       min-height: 100vh;
     }
     .loader {
@@ -25,115 +25,146 @@
     .glow-gradient-soft {
       background: linear-gradient(135deg, rgba(20, 184, 166, 0.12) 0%, rgba(168, 85, 247, 0.12) 100%);
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-slate-800 p-2.5 sm:p-4 md:p-6">
+<body class="text-slate-800 px-3 py-3 sm:px-5 sm:py-5 md:p-6">
 
   <div class="max-w-6xl mx-auto">
     <!-- Cabecera Principal -->
-    <div class="bg-white/90 backdrop-blur-md p-3.5 sm:p-4 md:p-5 rounded-2xl border border-purple-100 shadow-sm flex items-center justify-between gap-2.5 mb-4 sm:mb-5">
-      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+    <header class="bg-white/95 backdrop-blur-md px-3.5 py-3 sm:px-5 sm:py-4 rounded-2xl border border-purple-100/90 shadow-xs flex items-center justify-between gap-2.5 mb-3.5 sm:mb-5">
+      <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
         <img 
           src="https://i.ibb.co/93V1rXQD/logo.png" 
           referrerpolicy="no-referrer"
           onerror="this.style.display='none';"
           alt="Glow Up Logo" 
-          class="h-10 w-10 sm:h-12 sm:w-12 md:h-14 md:w-14 object-contain rounded-xl bg-gradient-to-br from-teal-50 to-purple-50 p-1 border border-teal-100 shadow-2xs shrink-0"
+          class="h-10 w-10 sm:h-12 sm:w-12 md:h-14 md:w-14 object-contain rounded-xl bg-gradient-to-br from-teal-50/80 to-purple-50/80 p-1 border border-purple-100/70 shrink-0"
         >
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg md:text-2xl font-extrabold bg-gradient-to-r from-teal-600 via-purple-600 to-fuchsia-600 bg-clip-text text-transparent truncate">
-            Glow Up · Catálogo
+          <h1 class="text-[15px] sm:text-xl md:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-teal-600 via-purple-600 to-fuchsia-600 bg-clip-text text-transparent leading-tight">
+            Glow Up
           </h1>
-          <p class="text-[11px] sm:text-xs md:text-sm text-slate-500 font-medium truncate">Explora nuestras prendas y arma tu pedido</p>
+          <p class="text-[11px] sm:text-xs md:text-sm text-slate-500 font-medium truncate">
+            Catálogo oficial · Pedidos por WhatsApp
+          </p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button onclick="loadData()" title="Actualizar catálogo" class="px-2.5 sm:px-3 py-2 sm:py-2.5 bg-white border border-teal-200 rounded-xl text-[11px] sm:text-xs md:text-sm font-semibold text-teal-700 hover:bg-teal-50 transition flex items-center gap-1.5 shadow-2xs">
-          <span>Actualizar</span>
+        <button 
+          onclick="loadData()" 
+          title="Actualizar catálogo" 
+          class="px-2.5 py-2 sm:px-3.5 sm:py-2.5 bg-white border border-slate-200/90 hover:border-teal-300 hover:bg-teal-50/50 rounded-xl text-[11px] sm:text-xs md:text-sm font-semibold text-slate-700 hover:text-teal-700 transition"
+        >
+          Actualizar
         </button>
 
-        <button onclick="openCartDrawer()" class="px-3 sm:px-3.5 py-2 sm:py-2.5 glow-gradient text-white rounded-xl text-[11px] sm:text-xs md:text-sm font-bold hover:opacity-95 transition flex items-center gap-1.5 sm:gap-2 shadow-sm">
+        <button 
+          onclick="openCartDrawer()" 
+          class="px-3 py-2 sm:px-4 sm:py-2.5 glow-gradient text-white rounded-xl text-[11px] sm:text-xs md:text-sm font-bold hover:opacity-95 transition flex items-center gap-1.5 shadow-xs"
+        >
           <span>Carrito</span>
-          <span id="cart-badge" class="px-1.5 sm:px-2 py-0.5 rounded-full text-[11px] sm:text-xs bg-white text-purple-800 font-extrabold">0</span>
+          <span id="cart-badge" class="px-1.5 py-0.5 rounded-full text-[10px] sm:text-xs bg-white text-purple-800 font-extrabold leading-none">0</span>
         </button>
       </div>
-    </div>
+    </header>
 
     <!-- Cargando -->
     <div id="loading" class="flex justify-center items-center py-14">
-      <div class="loader ease-linear rounded-full border-4 border-slate-200 h-10 w-10"></div>
-      <span class="ml-3 text-sm font-semibold text-purple-700">Sincronizando catálogo Glow Up...</span>
+      <div class="loader ease-linear rounded-full border-4 border-slate-200 h-9 w-9"></div>
+      <span class="ml-3 text-xs sm:text-sm font-semibold text-purple-700">Sincronizando catálogo Glow Up...</span>
     </div>
 
     <!-- ==================== CATÁLOGO CLIENTES ==================== -->
-    <div id="module-client" class="hidden">
+    <main id="module-client" class="hidden">
+      <!-- Pestañas de Categoría (Deslizables en móvil, envolventes en escritorio) -->
       <div class="mb-3 sm:mb-4">
-        <div id="client-category-tabs" class="flex flex-wrap gap-1.5 md:gap-2"></div>
+        <div id="client-category-tabs" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto sm:flex-wrap no-scrollbar pb-1 sm:pb-0"></div>
       </div>
 
-      <div class="bg-white/90 backdrop-blur-md p-2.5 sm:p-3 md:p-3.5 rounded-2xl border border-purple-100 shadow-sm mb-4 sm:mb-5">
-        <div class="grid grid-cols-2 md:grid-cols-12 gap-2 items-center">
-          <div class="col-span-2 md:col-span-4">
-            <input type="text" id="client-search" oninput="renderClientCatalog()" placeholder="Buscar prenda o estilo..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 bg-slate-50/50">
+      <!-- Barra de Filtros Compacta -->
+      <section class="bg-white/95 backdrop-blur-md p-2.5 sm:p-3.5 rounded-2xl border border-purple-100/90 shadow-xs mb-4 sm:mb-5">
+        <div class="grid grid-cols-3 md:grid-cols-12 gap-1.5 sm:gap-2 items-center">
+          <div class="col-span-3 md:col-span-4">
+            <input 
+              type="text" 
+              id="client-search" 
+              oninput="renderClientCatalog()" 
+              placeholder="Buscar prenda, modelo o color..." 
+              class="w-full px-3 py-1.5 sm:py-2 border border-slate-200/90 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-purple-400/70 focus:border-purple-400 bg-slate-50/60 placeholder:text-slate-400"
+            >
           </div>
           <div class="col-span-1 md:col-span-3">
-            <select id="client-filter-price" onchange="renderClientCatalog()" class="w-full px-2 sm:px-2.5 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-400">
+            <select 
+              id="client-filter-price" 
+              onchange="renderClientCatalog()" 
+              class="w-full px-2 sm:px-2.5 py-1.5 sm:py-2 border border-slate-200/90 rounded-xl text-[11px] sm:text-sm font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-purple-400/70"
+            >
               <option value="">Precio: Todos</option>
             </select>
           </div>
           <div class="col-span-1 md:col-span-2">
-            <select id="client-filter-color" onchange="renderClientCatalog()" class="w-full px-2 sm:px-2.5 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-400">
+            <select 
+              id="client-filter-color" 
+              onchange="renderClientCatalog()" 
+              class="w-full px-2 sm:px-2.5 py-1.5 sm:py-2 border border-slate-200/90 rounded-xl text-[11px] sm:text-sm font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-teal-400/70"
+            >
               <option value="">Color: Todos</option>
             </select>
           </div>
-          <div class="col-span-2 md:col-span-3 flex items-center gap-1.5">
-            <select id="client-filter-talla" onchange="renderClientCatalog()" class="w-full px-2 sm:px-2.5 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-400">
+          <div class="col-span-1 md:col-span-3 flex items-center gap-1.5">
+            <select 
+              id="client-filter-talla" 
+              onchange="renderClientCatalog()" 
+              class="w-full px-2 sm:px-2.5 py-1.5 sm:py-2 border border-slate-200/90 rounded-xl text-[11px] sm:text-sm font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-teal-400/70"
+            >
               <option value="">Talla: Todas</option>
             </select>
             <button 
               id="client-clear-btn" 
               onclick="clearClientFilters()" 
-              class="hidden shrink-0 px-2.5 py-2 rounded-xl text-xs font-bold bg-purple-100 text-purple-700 hover:bg-purple-200 border border-purple-200 transition flex items-center gap-1"
+              class="hidden shrink-0 px-2.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-purple-100/90 text-purple-800 hover:bg-purple-200/80 border border-purple-200/80 transition"
               title="Limpiar filtros"
             >
-              <span>Limpiar</span>
+              Limpiar
             </button>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- Grid de Productos: 2 columnas en teléfono, 3 en escritorio -->
       <div id="client-catalog-grid" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 md:gap-5"></div>
-    </div>
+    </main>
   </div>
 
   <!-- Panel / Modal del Carrito de Compras -->
-  <div id="cart-modal" onclick="closeCartDrawer()" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex justify-end z-50">
+  <div id="cart-modal" onclick="closeCartDrawer()" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-xs flex justify-end z-50">
     <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md h-full flex flex-col justify-between shadow-2xl border-l border-purple-100">
-      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+      <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Tu Carrito</h2>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Tu Carrito</h2>
           <p id="cart-subtitle" class="text-xs text-slate-500">0 artículos seleccionados</p>
         </div>
-        <button onclick="closeCartDrawer()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Cerrar</button>
+        <button onclick="closeCartDrawer()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition">Cerrar</button>
       </div>
 
-      <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3"></div>
 
-      <div class="p-5 border-t border-slate-100 bg-slate-50/70 space-y-4">
+      <div class="p-4 sm:p-5 border-t border-slate-100 bg-slate-50/80 space-y-3.5">
         <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tu nombre (opcional)</label>
+          <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Tu nombre (opcional)</label>
           <input type="text" id="customer-name" placeholder="Ej. Valentina Pérez" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-purple-400 focus:outline-none">
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nota o método de entrega (opcional)</label>
+          <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Nota o método de entrega (opcional)</label>
           <input type="text" id="customer-note" placeholder="Ej. Entrega en Caracas / Pago móvil" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-teal-400 focus:outline-none">
         </div>
 
         <div class="p-3.5 rounded-xl glow-gradient-soft border border-purple-200/70 flex items-center justify-between">
-          <span class="text-xs font-bold text-purple-800 uppercase">Total Estimado</span>
+          <span class="text-xs font-bold text-purple-800 uppercase tracking-wider">Total Estimado</span>
           <span id="cart-total" class="text-xl font-extrabold text-teal-700">$0.00</span>
         </div>
 
@@ -141,7 +172,7 @@
           <button type="button" onclick="clearCart()" class="px-4 py-3 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
             Vaciar
           </button>
-          <button type="button" onclick="checkoutViaWhatsApp()" class="flex-1 py-3 px-4 rounded-xl text-sm font-extrabold glow-gradient text-white hover:opacity-95 transition shadow-sm">
+          <button type="button" onclick="checkoutViaWhatsApp()" class="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold glow-gradient text-white hover:opacity-95 transition shadow-xs">
             Completar compra por WhatsApp
           </button>
         </div>
@@ -282,7 +313,7 @@
       let html = `
         <button 
           onclick="selectClientCategory('')" 
-          class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs md:text-sm font-bold transition ${allActive ? 'glow-gradient text-white shadow-xs' : 'bg-white/90 text-slate-600 hover:bg-purple-50 hover:text-purple-700 border border-slate-200/80'}"
+          class="shrink-0 px-3.5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold transition ${allActive ? 'glow-gradient text-white shadow-xs' : 'bg-white/95 text-slate-600 hover:bg-purple-50 hover:text-purple-700 border border-slate-200/80'}"
         >
           Todas (${new Set(availableItems.map(i => i.categoria + '||' + i.item)).size})
         </button>
@@ -294,7 +325,7 @@
         html += `
           <button 
             onclick="selectClientCategory('${cat.replace(/'/g, "\\'")}')" 
-            class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs md:text-sm font-bold transition ${isActive ? 'glow-gradient text-white shadow-xs' : 'bg-white/90 text-slate-600 hover:bg-purple-50 hover:text-purple-700 border border-slate-200/80'}"
+            class="shrink-0 px-3.5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold transition ${isActive ? 'glow-gradient text-white shadow-xs' : 'bg-white/95 text-slate-600 hover:bg-purple-50 hover:text-purple-700 border border-slate-200/80'}"
           >
             ${cat} <span class="opacity-75 text-[11px]">(${count})</span>
           </button>
@@ -515,7 +546,7 @@
 
       if (groups.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full bg-white/90 rounded-2xl border border-purple-100 p-10 text-center shadow-2xs">
+          <div class="col-span-full bg-white/95 rounded-2xl border border-purple-100 p-10 text-center shadow-2xs">
             <p class="text-base font-bold text-slate-700">No encontramos prendas con esos filtros</p>
             <p class="text-xs text-slate-500 mt-1">Prueba cambiando la talla, el color o limpiando la busqueda.</p>
             <button onclick="clearClientFilters()" class="mt-4 px-4 py-2 rounded-xl text-xs font-bold glow-gradient text-white shadow-2xs">
@@ -554,10 +585,10 @@
           : (minPrice === maxPrice ? `$${minPrice.toFixed(2)}` : `$${minPrice.toFixed(2)} - $${maxPrice.toFixed(2)}`);
 
         return `
-          <div class="bg-white/95 rounded-2xl border border-purple-100/90 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+          <article class="bg-white/95 rounded-2xl border border-purple-100/80 shadow-2xs hover:shadow-md transition overflow-hidden flex flex-col">
             <div 
               onclick="${displayImg ? `openImagePreview('${displayImg.replace(/'/g, "\\'")}', '${(group.item + ' · ' + activeColor).replace(/'/g, "\\'")}')` : ''}"
-              class="relative aspect-[4/3] bg-gradient-to-br from-teal-50/70 via-purple-50/50 to-slate-100 flex items-center justify-center overflow-hidden ${displayImg ? 'cursor-zoom-in group' : ''}"
+              class="relative aspect-[4/4.2] bg-gradient-to-br from-teal-50/70 via-purple-50/40 to-slate-100 flex items-center justify-center overflow-hidden ${displayImg ? 'cursor-zoom-in group' : ''}"
             >
               ${displayImg ? `
                 <img 
@@ -570,7 +601,7 @@
                 <div class="hidden flex flex-col items-center justify-center text-slate-400 p-2 text-center">
                   <span class="text-[11px] font-semibold">Sin imagen</span>
                 </div>
-                <span class="hidden sm:inline-block absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-white/90 backdrop-blur-xs text-[10px] font-bold text-slate-700 shadow-2xs">
+                <span class="hidden sm:inline-block absolute bottom-2 right-2 px-2.5 py-0.5 rounded-lg bg-white/90 backdrop-blur-xs text-[10px] font-bold text-slate-700 shadow-2xs">
                   Ver foto
                 </span>
               ` : `
@@ -579,16 +610,16 @@
                 </div>
               `}
 
-              <span class="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 px-2 py-0.5 rounded-lg bg-white/90 backdrop-blur-xs text-[10px] sm:text-[11px] font-bold text-purple-700 border border-purple-100 shadow-2xs max-w-[90%] truncate">
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-white/92 backdrop-blur-xs text-[10px] font-bold text-purple-700 border border-purple-100/80 shadow-2xs max-w-[88%] truncate">
                 ${group.categoria}
               </span>
             </div>
 
             <div class="p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3.5">
               <div>
-                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-0.5 sm:gap-2">
-                  <h3 class="text-xs sm:text-base font-extrabold text-slate-900 leading-snug line-clamp-2">${group.item}</h3>
-                  <span class="text-xs sm:text-base font-extrabold text-teal-700 shrink-0">${priceLabel}</span>
+                <div class="flex items-start justify-between gap-1.5">
+                  <h3 class="text-xs sm:text-[15px] font-extrabold text-slate-900 leading-snug line-clamp-2">${group.item}</h3>
+                  <span class="text-xs sm:text-[15px] font-extrabold text-teal-700 shrink-0">${priceLabel}</span>
                 </div>
 
                 <!-- Selector de Colores -->
@@ -603,7 +634,7 @@
                         <button 
                           type="button"
                           onclick="selectCardColor('${group.key.replace(/'/g, "\\'")}', '${c.replace(/'/g, "\\'")}')"
-                          class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition border ${isSel ? 'border-purple-600 bg-purple-50 text-purple-800 shadow-2xs' : 'border-slate-200 bg-white text-slate-600 hover:border-teal-300'}"
+                          class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition border ${isSel ? 'border-purple-600 bg-purple-50 text-purple-800 shadow-2xs' : 'border-slate-200/90 bg-white text-slate-600 hover:border-teal-300'}"
                         >
                           ${c}
                         </button>
@@ -624,7 +655,7 @@
                         <button 
                           type="button"
                           onclick="selectCardSize('${group.key.replace(/'/g, "\\'")}', '${t.replace(/'/g, "\\'")}')"
-                          class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-bold transition border ${isSizeSel ? 'border-teal-600 bg-teal-50 text-teal-800 shadow-2xs' : 'border-slate-200 bg-white text-slate-600 hover:border-purple-300'}"
+                          class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-bold transition border ${isSizeSel ? 'border-teal-600 bg-teal-50 text-teal-800 shadow-2xs' : 'border-slate-200/90 bg-white text-slate-600 hover:border-purple-300'}"
                         >
                           ${t}
                         </button>
@@ -642,7 +673,7 @@
                 Agregar al carrito
               </button>
             </div>
-          </div>
+          </article>
         `;
       }).join('');
     }
