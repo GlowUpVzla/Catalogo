@@ -30,7 +30,7 @@
 <body class="text-slate-800 p-3.5 md:p-6">
 
   <div class="max-w-6xl mx-auto">
-    <!-- Cabecera Principal (Solo Tienda) -->
+    <!-- Cabecera Principal -->
     <div class="bg-white/90 backdrop-blur-md p-4 md:p-5 rounded-2xl border border-purple-100 shadow-sm flex items-center justify-between gap-3.5 mb-5">
       <div class="flex items-center gap-3">
         <img 
@@ -44,29 +44,34 @@
           <h1 class="text-lg md:text-2xl font-extrabold bg-gradient-to-r from-teal-600 via-purple-600 to-fuchsia-600 bg-clip-text text-transparent">
             Glow Up · Catálogo
           </h1>
-          <p class="text-xs md:text-sm text-slate-500 font-medium">Explora nuestras prendas, colores y tallas disponibles</p>
+          <p class="text-xs md:text-sm text-slate-500 font-medium">Explora nuestras prendas y arma tu pedido</p>
         </div>
       </div>
 
-      <button onclick="loadData()" title="Actualizar catálogo" class="px-3.5 py-2.5 bg-white border border-teal-200 rounded-xl text-xs md:text-sm font-semibold text-teal-700 hover:bg-teal-50 transition flex items-center gap-1.5 shadow-2xs shrink-0">
-        <span>↻</span> <span class="hidden sm:inline">Actualizar</span>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="loadData()" title="Actualizar catálogo" class="px-3 py-2.5 bg-white border border-teal-200 rounded-xl text-xs md:text-sm font-semibold text-teal-700 hover:bg-teal-50 transition flex items-center gap-1.5 shadow-2xs">
+          <span>Actualizar</span>
+        </button>
+
+        <button onclick="openCartDrawer()" class="px-3.5 py-2.5 glow-gradient text-white rounded-xl text-xs md:text-sm font-bold hover:opacity-95 transition flex items-center gap-2 shadow-sm">
+          <span>Carrito</span>
+          <span id="cart-badge" class="px-2 py-0.5 rounded-full text-xs bg-white text-purple-800 font-extrabold">0</span>
+        </button>
+      </div>
     </div>
 
     <!-- Cargando -->
-    <div id="loading" class="flex justify-center items-center py-16">
+    <div id="loading" class="flex justify-center items-center py-14">
       <div class="loader ease-linear rounded-full border-4 border-slate-200 h-10 w-10"></div>
-      <span class="ml-3 text-sm font-semibold text-purple-700">Cargando catálogo Glow Up...</span>
+      <span class="ml-3 text-sm font-semibold text-purple-700">Sincronizando catálogo Glow Up...</span>
     </div>
 
     <!-- ==================== CATÁLOGO CLIENTES ==================== -->
     <div id="module-client" class="hidden">
-      <!-- Pestañas de Categoría -->
       <div class="mb-4">
         <div id="client-category-tabs" class="flex flex-wrap gap-1.5 md:gap-2"></div>
       </div>
 
-      <!-- Barra de Filtros -->
       <div class="bg-white/90 backdrop-blur-md p-3 md:p-3.5 rounded-2xl border border-purple-100 shadow-sm mb-5">
         <div class="grid grid-cols-2 md:grid-cols-12 gap-2 items-center">
           <div class="col-span-2 md:col-span-4">
@@ -92,7 +97,7 @@
               class="hidden shrink-0 px-2.5 py-2 rounded-xl text-xs font-bold bg-purple-100 text-purple-700 hover:bg-purple-200 border border-purple-200 transition flex items-center gap-1"
               title="Limpiar filtros"
             >
-              ✕ <span class="hidden sm:inline">Limpiar</span>
+              <span>Limpiar</span>
             </button>
           </div>
         </div>
@@ -103,27 +108,74 @@
     </div>
   </div>
 
+  <!-- Panel / Modal del Carrito de Compras -->
+  <div id="cart-modal" onclick="closeCartDrawer()" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex justify-end z-50">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-md h-full flex flex-col justify-between shadow-2xl border-l border-purple-100">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Tu Carrito</h2>
+          <p id="cart-subtitle" class="text-xs text-slate-500">0 artículos seleccionados</p>
+        </div>
+        <button onclick="closeCartDrawer()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Cerrar</button>
+      </div>
+
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+      <div class="p-5 border-t border-slate-100 bg-slate-50/70 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Tu nombre (opcional)</label>
+          <input type="text" id="customer-name" placeholder="Ej. Valentina Pérez" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-purple-400 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nota o método de entrega (opcional)</label>
+          <input type="text" id="customer-note" placeholder="Ej. Entrega en Caracas / Pago móvil" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-teal-400 focus:outline-none">
+        </div>
+
+        <div class="p-3.5 rounded-xl glow-gradient-soft border border-purple-200/70 flex items-center justify-between">
+          <span class="text-xs font-bold text-purple-800 uppercase">Total Estimado</span>
+          <span id="cart-total" class="text-xl font-extrabold text-teal-700">$0.00</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="clearCart()" class="px-4 py-3 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
+            Vaciar
+          </button>
+          <button type="button" onclick="checkoutViaWhatsApp()" class="flex-1 py-3 px-4 rounded-xl text-sm font-extrabold glow-gradient text-white hover:opacity-95 transition shadow-sm">
+            Completar compra por WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Vista Previa de Foto -->
   <div id="img-modal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4 z-50 cursor-pointer">
     <div class="bg-white p-3 rounded-2xl max-w-lg w-full shadow-2xl border border-purple-100" onclick="event.stopPropagation()">
       <img id="preview-img" src="" referrerpolicy="no-referrer" alt="Vista previa" class="w-full h-auto max-h-[75vh] object-contain rounded-xl bg-slate-50">
       <div class="flex justify-between items-center pt-3 px-1">
         <span id="preview-title" class="text-sm font-bold text-slate-800"></span>
-        <button onclick="document.getElementById('img-modal').classList.add('hidden')" class="px-3 py-1 rounded-lg bg-purple-50 text-xs font-bold text-purple-700 hover:bg-purple-100">Cerrar ✕</button>
+        <button onclick="document.getElementById('img-modal').classList.add('hidden')" class="px-3 py-1 rounded-lg bg-purple-50 text-xs font-bold text-purple-700 hover:bg-purple-100">Cerrar</button>
       </div>
     </div>
   </div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyR4yMqNIjj_25Dv2tgylrxGBd3km1fzviXMB_T6u7eC6SaRPzR2YYjp1fdllSsVHnI/exec';
+    const WHATSAPP_NUMBER = '584242950481';
+    const CART_STORAGE_KEY = 'glowup_client_cart_v1';
 
     let inventory = [];
+    let cart = loadCart();
     let selectedClientCategory = '';
     let selectedClientColorByGroup = {};
+    let selectedClientSizeByGroup = {};
 
-    window.onload = loadData;
+    window.onload = () => {
+      updateCartBadge();
+      loadData();
+    };
 
-    // Normaliza URLs de imágenes para evitar bloqueo de contenido mixto (HTTP) o hotlinking
     function getSafeImageUrl(url) {
       if (!url) return '';
       let cleanUrl = String(url).trim();
@@ -133,26 +185,26 @@
       return cleanUrl;
     }
 
-    // Convierte nombres de colores comunes a tonos visuales para los botones de selección
-    function getColorSwatchStyle(colorName) {
-      const c = String(colorName || '').toLowerCase().trim();
-      const map = {
-        'negro': '#1e293b', 'black': '#1e293b',
-        'blanco': '#ffffff', 'white': '#ffffff',
-        'azul': '#2563eb', 'blue': '#2563eb', 'navy': '#1e3a8a', 'azul marino': '#1e3a8a',
-        'celeste': '#38bdf8', 'sky': '#38bdf8', 'aquamarine': '#2dd4bf', 'turquesa': '#14b8a6', 'aqua': '#06b6d4',
-        'verde': '#16a34a', 'green': '#16a34a', 'oliva': '#4d7c0f', 'olive': '#4d7c0f', 'menta': '#6ee7b7', 'sage': '#84a98c',
-        'rosa': '#f472b6', 'pink': '#f472b6', 'rosado': '#f472b6', 'fucsia': '#d946ef', 'magenta': '#c026d3', 'coral': '#fb7185',
-        'rojo': '#dc2626', 'red': '#dc2626', 'vino': '#881337', 'burgundy': '#881337', 'terracota': '#c2410c',
-        'morado': '#9333ea', 'purple': '#9333ea', 'lila': '#c084fc', 'lavanda': '#d8b4fe', 'violeta': '#7c3aed',
-        'gris': '#64748b', 'gray': '#64748b', 'grey': '#64748b', 'plata': '#cbd5e1',
-        'beige': '#e7e5e4', 'crema': '#fef3c7', 'nude': '#e5c1a7', 'arena': '#d6c7b2', 'camel': '#b45309', 'marron': '#78350f', 'café': '#78350f', 'brown': '#78350f',
-        'amarillo': '#eab308', 'yellow': '#eab308', 'naranja': '#f97316', 'orange': '#f97316', 'durazno': '#fdba74'
-      };
-      for (const key in map) {
-        if (c.includes(key)) return map[key];
+    function loadCart() {
+      try {
+        const raw = localStorage.getItem(CART_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
       }
-      return 'linear-gradient(135deg, #0d9488, #9333ea)';
+    }
+
+    function saveCart() {
+      try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      } catch (e) {}
+      updateCartBadge();
+      renderCartDrawer();
+    }
+
+    function updateCartBadge() {
+      const totalItems = cart.reduce((acc, item) => acc + (Number(item.qty) || 0), 0);
+      document.getElementById('cart-badge').textContent = totalItems;
     }
 
     async function loadData() {
@@ -165,16 +217,14 @@
       try {
         const res = await fetch(API_URL);
         const data = await res.json();
-
-        // Soporta tanto arreglo directo como objeto { items: [...] }
         const rawList = Array.isArray(data) ? data : (data.items || data.data || []);
 
         inventory = rawList.map((row, idx) => ({
           id: row.id ?? idx,
           categoria: String(row.categoria || row.Categoria || 'General').trim(),
           item: String(row.item || row.Item || row.modelo || 'Prenda').trim(),
-          color: String(row.color || row.Color || 'Único').trim(),
-          talla: String(row.talla || row.Talla || 'Única').trim(),
+          color: String(row.color || row.Color || 'Unico').trim(),
+          talla: String(row.talla || row.Talla || 'Unica').trim(),
           precio: Number(row.precio ?? row.Precio ?? 0),
           cantidad: Number(row.cantidad ?? row.Cantidad ?? 0),
           imagen: getSafeImageUrl(row.imagen || row.Imagen || row.foto || '')
@@ -198,9 +248,7 @@
     }
 
     function populateClientFilters() {
-      // Filtramos solo artículos disponibles (> 0) para los selectores del cliente
       const availableItems = inventory.filter(i => i.cantidad > 0);
-
       const prices = [...new Set(availableItems.map(i => i.precio).filter(p => p > 0))].sort((a, b) => a - b);
       const colors = [...new Set(availableItems.map(i => i.color).filter(Boolean))].sort();
       const tallas = [...new Set(availableItems.map(i => i.talla).filter(Boolean))].sort();
@@ -215,10 +263,8 @@
 
       priceSel.innerHTML = '<option value="">Precio: Todos</option>' +
         prices.map(p => `<option value="${p}">$${p.toFixed(2)}</option>`).join('');
-
       colorSel.innerHTML = '<option value="">Color: Todos</option>' +
         colors.map(c => `<option value="${c}">${c}</option>`).join('');
-
       tallaSel.innerHTML = '<option value="">Talla: Todas</option>' +
         tallas.map(t => `<option value="${t}">${t}</option>`).join('');
 
@@ -276,6 +322,12 @@
 
     function selectCardColor(groupKey, color) {
       selectedClientColorByGroup[groupKey] = color;
+      delete selectedClientSizeByGroup[groupKey];
+      renderClientCatalog();
+    }
+
+    function selectCardSize(groupKey, talla) {
+      selectedClientSizeByGroup[groupKey] = talla;
       renderClientCatalog();
     }
 
@@ -284,6 +336,145 @@
       document.getElementById('preview-img').src = src;
       document.getElementById('preview-title').textContent = title || 'Vista previa';
       document.getElementById('img-modal').classList.remove('hidden');
+    }
+
+    function addToCart(groupKey, categoria, item, color, talla, precio, maxStock, imagen) {
+      const key = `${categoria}|||${item}|||${color}|||${talla}`;
+      const existing = cart.find(c => c.key === key);
+      const currentQty = existing ? existing.qty : 0;
+
+      if (currentQty + 1 > maxStock) {
+        alert('No hay mas unidades disponibles en esta talla y color.');
+        return;
+      }
+
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          key,
+          categoria,
+          item,
+          color,
+          talla,
+          precio: Number(precio) || 0,
+          qty: 1,
+          maxStock: Number(maxStock) || 1,
+          imagen: imagen || ''
+        });
+      }
+
+      saveCart();
+      openCartDrawer();
+    }
+
+    function updateCartItemQty(index, delta) {
+      const entry = cart[index];
+      if (!entry) return;
+      const nextQty = entry.qty + delta;
+      if (nextQty <= 0) {
+        cart.splice(index, 1);
+      } else if (nextQty <= entry.maxStock) {
+        entry.qty = nextQty;
+      } else {
+        alert('Alcanzaste el limite disponible para esta prenda.');
+        return;
+      }
+      saveCart();
+    }
+
+    function removeCartItem(index) {
+      cart.splice(index, 1);
+      saveCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      saveCart();
+    }
+
+    function openCartDrawer() {
+      renderCartDrawer();
+      document.getElementById('cart-modal').classList.remove('hidden');
+    }
+
+    function closeCartDrawer() {
+      document.getElementById('cart-modal').classList.add('hidden');
+    }
+
+    function renderCartDrawer() {
+      const container = document.getElementById('cart-items-container');
+      const totalEl = document.getElementById('cart-total');
+      const subtitleEl = document.getElementById('cart-subtitle');
+
+      const totalUnits = cart.reduce((acc, i) => acc + i.qty, 0);
+      const totalAmount = cart.reduce((acc, i) => acc + (i.qty * i.precio), 0);
+
+      subtitleEl.textContent = `${totalUnits} ${totalUnits === 1 ? 'articulo seleccionado' : 'articulos seleccionados'}`;
+      totalEl.textContent = `$${totalAmount.toFixed(2)}`;
+
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 px-4">
+            <p class="text-sm font-bold text-slate-700">Tu carrito esta vacio</p>
+            <p class="text-xs text-slate-500 mt-1">Selecciona color y talla en el catalogo para agregar prendas.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = cart.map((entry, idx) => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold text-slate-900 truncate">${entry.item}</div>
+            <div class="text-xs text-slate-500 mt-0.5">Color: <span class="font-semibold text-slate-700">${entry.color}</span> · Talla: <span class="font-semibold text-slate-700">${entry.talla}</span></div>
+            <div class="text-xs font-bold text-teal-700 mt-1">$${entry.precio.toFixed(2)} c/u · Subtotal: $${(entry.precio * entry.qty).toFixed(2)}</div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="updateCartItemQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">-</button>
+            <span class="w-6 text-center text-xs font-extrabold">${entry.qty}</span>
+            <button onclick="updateCartItemQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">+</button>
+            <button onclick="removeCartItem(${idx})" class="ml-1 px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-bold text-rose-600">Quitar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function checkoutViaWhatsApp() {
+      if (cart.length === 0) {
+        alert('Agrega al menos una prenda al carrito antes de enviar el pedido.');
+        return;
+      }
+
+      const customerName = document.getElementById('customer-name').value.trim();
+      const customerNote = document.getElementById('customer-note').value.trim();
+      const totalAmount = cart.reduce((acc, i) => acc + (i.qty * i.precio), 0);
+
+      let lines = [
+        'Hola Glow Up, quiero realizar el siguiente pedido:',
+        ''
+      ];
+
+      if (customerName) {
+        lines.push(`Cliente: ${customerName}`);
+      }
+
+      cart.forEach((entry, i) => {
+        const lineSubtotal = (entry.qty * entry.precio).toFixed(2);
+        lines.push(`${i + 1}. ${entry.item} | Color: ${entry.color} | Talla: ${entry.talla} | Cant: ${entry.qty} | $${lineSubtotal}`);
+      });
+
+      lines.push('');
+      lines.push(`Total a pagar: $${totalAmount.toFixed(2)}`);
+
+      if (customerNote) {
+        lines.push(`Nota: ${customerNote}`);
+      }
+
+      const message = encodeURIComponent(lines.join('\n'));
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     function renderClientCatalog() {
@@ -295,7 +486,6 @@
       const hasFilters = Boolean(selectedClientCategory || searchVal || priceVal || colorVal || tallaVal);
       document.getElementById('client-clear-btn').classList.toggle('hidden', !hasFilters);
 
-      // Solo mostrar variantes con stock disponible (> 0) al cliente
       const filtered = inventory.filter(row => {
         if (row.cantidad <= 0) return false;
         if (selectedClientCategory && row.categoria !== selectedClientCategory) return false;
@@ -306,7 +496,6 @@
         return true;
       });
 
-      // Agrupar por Categoría + Modelo para tarjeta de tienda
       const groupsMap = {};
       filtered.forEach(row => {
         const key = `${row.categoria}|||${row.item}`;
@@ -328,9 +517,9 @@
         grid.innerHTML = `
           <div class="col-span-full bg-white/90 rounded-2xl border border-purple-100 p-10 text-center shadow-2xs">
             <p class="text-base font-bold text-slate-700">No encontramos prendas con esos filtros</p>
-            <p class="text-xs text-slate-500 mt-1">Prueba cambiando la talla, el color o limpiando la búsqueda.</p>
+            <p class="text-xs text-slate-500 mt-1">Prueba cambiando la talla, el color o limpiando la busqueda.</p>
             <button onclick="clearClientFilters()" class="mt-4 px-4 py-2 rounded-xl text-xs font-bold glow-gradient text-white shadow-2xs">
-              Ver todo el catálogo
+              Ver todo el catalogo
             </button>
           </div>
         `;
@@ -346,20 +535,26 @@
             : colors[0];
 
         const colorVariants = group.variants.filter(v => v.color === activeColor);
-        const displayImg = (colorVariants.find(v => v.imagen)?.imagen) || (group.variants.find(v => v.imagen)?.imagen) || '';
+        const sizes = [...new Set(colorVariants.map(v => v.talla))];
+
+        const activeSize = (tallaVal && sizes.includes(tallaVal))
+          ? tallaVal
+          : (selectedClientSizeByGroup[group.key] && sizes.includes(selectedClientSizeByGroup[group.key]))
+            ? selectedClientSizeByGroup[group.key]
+            : sizes[0];
+
+        const selectedVariant = colorVariants.find(v => v.talla === activeSize) || colorVariants[0];
+        const displayImg = selectedVariant?.imagen || (colorVariants.find(v => v.imagen)?.imagen) || (group.variants.find(v => v.imagen)?.imagen) || '';
 
         const prices = colorVariants.map(v => v.precio).filter(p => p > 0);
         const minPrice = prices.length ? Math.min(...prices) : 0;
         const maxPrice = prices.length ? Math.max(...prices) : 0;
-        const priceLabel = minPrice === maxPrice
-          ? `$${minPrice.toFixed(2)}`
-          : `$${minPrice.toFixed(2)} - $${maxPrice.toFixed(2)}`;
-
-        const sizes = [...new Set(colorVariants.map(v => v.talla))];
+        const priceLabel = selectedVariant && selectedVariant.precio > 0
+          ? `$${Number(selectedVariant.precio).toFixed(2)}`
+          : (minPrice === maxPrice ? `$${minPrice.toFixed(2)}` : `$${minPrice.toFixed(2)} - $${maxPrice.toFixed(2)}`);
 
         return `
           <div class="bg-white/95 rounded-2xl border border-purple-100/90 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
-            <!-- Imagen del Producto -->
             <div 
               onclick="${displayImg ? `openImagePreview('${displayImg.replace(/'/g, "\\'")}', '${(group.item + ' · ' + activeColor).replace(/'/g, "\\'")}')` : ''}"
               class="relative aspect-[4/3] bg-gradient-to-br from-teal-50/70 via-purple-50/50 to-slate-100 flex items-center justify-center overflow-hidden ${displayImg ? 'cursor-zoom-in group' : ''}"
@@ -376,11 +571,11 @@
                   <span class="text-xs font-semibold">Sin imagen disponible</span>
                 </div>
                 <span class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur-xs text-[11px] font-bold text-slate-700 shadow-2xs opacity-90 group-hover:opacity-100">
-                  Ver foto ⤢
+                  Ver foto
                 </span>
               ` : `
                 <div class="flex flex-col items-center justify-center text-slate-400 p-4 text-center">
-                  <span class="text-xs font-semibold">Foto próximamente</span>
+                  <span class="text-xs font-semibold">Foto proximamente</span>
                 </div>
               `}
 
@@ -389,8 +584,7 @@
               </span>
             </div>
 
-            <!-- Detalles del Producto -->
-            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3.5">
               <div>
                 <div class="flex items-start justify-between gap-2">
                   <h3 class="text-base font-extrabold text-slate-900 leading-snug">${group.item}</h3>
@@ -405,15 +599,34 @@
                   <div class="flex flex-wrap gap-1.5">
                     ${colors.map(c => {
                       const isSel = c === activeColor;
-                      const swatch = getColorSwatchStyle(c);
                       return `
                         <button 
                           type="button"
                           onclick="selectCardColor('${group.key.replace(/'/g, "\\'")}', '${c.replace(/'/g, "\\'")}')"
-                          class="px-2.5 py-1 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 border ${isSel ? 'border-purple-600 bg-purple-50 text-purple-800 shadow-2xs' : 'border-slate-200 bg-white text-slate-600 hover:border-teal-300'}"
+                          class="px-2.5 py-1 rounded-lg text-xs font-semibold transition border ${isSel ? 'border-purple-600 bg-purple-50 text-purple-800 shadow-2xs' : 'border-slate-200 bg-white text-slate-600 hover:border-teal-300'}"
                         >
-                          <span class="w-3 h-3 rounded-full border border-slate-300 shrink-0" style="background: ${swatch};"></span>
-                          <span>${c}</span>
+                          ${c}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <!-- Selector de Tallas -->
+                <div class="mt-3">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                    Talla: <span class="text-slate-700">${activeSize}</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${sizes.map(t => {
+                      const isSizeSel = t === activeSize;
+                      return `
+                        <button 
+                          type="button"
+                          onclick="selectCardSize('${group.key.replace(/'/g, "\\'")}', '${t.replace(/'/g, "\\'")}')"
+                          class="px-2.5 py-1 rounded-lg text-xs font-bold transition border ${isSizeSel ? 'border-teal-600 bg-teal-50 text-teal-800 shadow-2xs' : 'border-slate-200 bg-white text-slate-600 hover:border-purple-300'}"
+                        >
+                          ${t}
                         </button>
                       `;
                     }).join('')}
@@ -421,17 +634,13 @@
                 </div>
               </div>
 
-              <!-- Tallas Disponibles -->
-              <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tallas disponibles:</span>
-                <div class="flex flex-wrap justify-end gap-1.5">
-                  ${sizes.map(t => `
-                    <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-teal-50 text-teal-800 border border-teal-200/80">
-                      ${t}
-                    </span>
-                  `).join('')}
-                </div>
-              </div>
+              <button 
+                type="button"
+                onclick="addToCart('${group.key.replace(/'/g, "\\'")}', '${group.categoria.replace(/'/g, "\\'")}', '${group.item.replace(/'/g, "\\'")}', '${activeColor.replace(/'/g, "\\'")}', '${activeSize.replace(/'/g, "\\'")}', ${Number(selectedVariant?.precio || 0)}, ${Number(selectedVariant?.cantidad || 1)}, '${displayImg.replace(/'/g, "\\'")}')"
+                class="w-full py-2.5 px-4 rounded-xl text-xs md:text-sm font-bold glow-gradient text-white hover:opacity-95 transition shadow-2xs"
+              >
+                Agregar al carrito
+              </button>
             </div>
           </div>
         `;
